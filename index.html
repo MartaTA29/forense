@@ -1,1 +1,227 @@
-<h1>Hello</h1>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cómo funciona Bitcoin · del whitepaper a los conceptos</title>
+<style>
+:root{--bg:#fbfaf7;--ink:#1d1d1f;--mut:#5f6368;--line:#e4e1d8;--acc:#f7931a;--blue:#1d5fd1;--ok:#1a7f45;--bad:#c62828;--card:#fff}
+*{box-sizing:border-box}
+html{scroll-padding-top:64px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+nav{position:sticky;top:0;z-index:5;background:rgba(251,250,247,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:8px 16px}
+nav a{white-space:nowrap;font-size:14px;color:var(--mut);text-decoration:none;padding:6px 10px;border-radius:6px}
+nav a:hover,nav a:focus-visible{background:#f0ede4;color:var(--ink);outline:none}
+main{max-width:860px;margin:0 auto;padding:0 20px 80px}
+section{padding:56px 0 8px;border-bottom:1px solid var(--line)}
+.hero{padding:72px 0 48px}
+.kick{font-size:14px;color:var(--mut);margin:0 0 6px}
+h1{font-size:clamp(32px,6vw,54px);line-height:1.1;margin:0 0 20px;letter-spacing:-.02em}
+h2{font-size:clamp(25px,4vw,34px);line-height:1.2;margin:0 0 16px;letter-spacing:-.01em}
+h3{font-size:19px;margin:28px 0 8px}
+p{max-width:68ch}
+mark{background:linear-gradient(transparent 58%,#fbd38d 58%);color:inherit}
+code,.hash{font-family:ui-monospace,Menlo,Consolas,monospace}
+.btn{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px;font-size:15px;margin:4px 8px 4px 0;border:0;cursor:pointer;font-family:inherit}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.box{border-left:4px solid var(--blue);background:#eef3fc;padding:12px 16px;border-radius:0 8px 8px 0;margin:20px 0;max-width:72ch}
+.box.warn{border-color:var(--acc);background:#fff4e2}
+.box.say{border-color:var(--ok);background:#eef8f1}
+.box p{margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:22px 0}
+ul,ol{max-width:68ch;padding-left:22px}li{margin:4px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#f3f0e7}
+.wrap{overflow-x:auto}
+pre{background:#f3f0e7;padding:14px;border-radius:8px;overflow-x:auto;font-size:14px;line-height:1.4}
+textarea,input[type=text]{width:100%;font:inherit;font-size:15px;padding:8px;border:1px solid #c9c5b8;border-radius:6px;background:#fff}
+textarea{resize:vertical}
+.hash{font-size:12px;word-break:break-all;color:#333}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.blk{border:2px solid var(--line);border-radius:10px;padding:12px;background:#fff;font-size:14px}
+.blk h4{margin:0 0 6px;font-size:15px}
+.blk.ok{border-color:var(--ok);background:#f0faf3}
+.blk.bad{border-color:var(--bad);background:#fdf1f1}
+.blk small{color:var(--mut);display:block;margin-top:8px}
+.blk .btn{padding:6px 12px;font-size:14px;margin:8px 0 0}
+.bar{height:14px;background:#ece8dc;border-radius:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);width:0}
+.big{font-size:28px;font-weight:700}
+input[type=range]{width:100%}
+footer{padding:32px 0;color:var(--mut);font-size:14px}
+</style>
+</head>
+<body>
+<nav aria-label="Secciones">
+<a href="#inicio">Inicio</a><a href="#problema">1 · El problema</a><a href="#firmas">2 · Firmas</a><a href="#hash">3 · Hash</a><a href="#cadena">4 · Cadena</a><a href="#pow">5 · Prueba de trabajo</a><a href="#red">6 · Red y consenso</a><a href="#halving">7 · Incentivos y halving</a><a href="#limites">8 · Complejidad y límites</a><a href="#resumen">Resumen</a>
+</nav>
+<main>
+
+<section id="inicio" class="hero">
+<p class="kick">Ingeniería Informática · 4.º curso · 45 minutos · sin código</p>
+<h1>¿Cómo se pone de acuerdo medio mundo sobre quién tiene qué, <mark>sin un banco</mark>?</h1>
+<p>Bitcoin es una respuesta de 9 páginas a una pregunta de sistemas distribuidos. Vamos a recorrerla pieza a pieza, usando lo que ya conoces: listas enlazadas, hashing, redes, complejidad y teoría de juegos. Basada en el <em>whitepaper</em> de Satoshi Nakamoto (2008).</p>
+<a class="btn" href="#problema">Empezar</a><a class="btn alt" href="https://bitcoin.org/bitcoin.pdf" target="_blank" rel="noopener">Leer el whitepaper ↗</a>
+</section>
+
+<section id="problema">
+<p class="kick">Parte 1 · 4 min</p>
+<h2>El dinero digital tiene un problema: copiar es gratis</h2>
+<p>Un euro en el banco es una entrada en la base de datos de alguien. Si el dinero digital es “solo datos”, ¿qué impide enviarle el mismo fichero a dos personas? Eso es el <strong>doble gasto</strong>.</p>
+<p>La solución clásica es un <strong>tercero de confianza</strong>: un registro central que decide el orden de los pagos. Funciona, pero tiene un único punto de fallo, cobra comisiones, puede censurar y obliga a confiar en él.</p>
+<div class="box"><p><strong>La pregunta de diseño:</strong> ¿se puede mantener un <em>libro de cuentas compartido</em> entre desconocidos que no se fían entre sí, sin nadie al mando, y que todos acaben viendo el mismo orden de transacciones?</p></div>
+<h3>Requisitos que Bitcoin tiene que cumplir</h3>
+<ul><li><strong>Autenticidad:</strong> solo el dueño puede gastar sus monedas.</li><li><strong>Orden global:</strong> todos coinciden en qué se gastó primero.</li><li><strong>Inmutabilidad:</strong> el pasado no se puede reescribir barato.</li><li><strong>Descentralización:</strong> cualquiera puede entrar o salir de la red.</li></ul>
+<div class="box say"><p><strong>Para decir:</strong> “Esto es un problema de consenso con nodos que pueden mentir. Las partes 2 a 7 son las piezas que lo resuelven.”</p></div>
+</section>
+
+<section id="firmas">
+<p class="kick">Parte 2 · 5 min</p>
+<h2>Identidad y transacciones: criptografía asimétrica</h2>
+<p>Cada usuario tiene un par de claves: una <strong>clave privada</strong> (secreta) y una <strong>clave pública</strong> derivada de ella. De la pública sale la <strong>dirección</strong>, que es lo que das para que te paguen. Sacar la privada a partir de la pública es computacionalmente inviable.</p>
+<p>Para gastar, el dueño produce una <strong>firma digital</strong> sobre la transacción. Cualquiera puede comprobar con la clave pública que la firma es válida, y nadie puede falsificarla sin la privada. No hay cuentas ni contraseñas: <mark>tener la clave privada es ser el dueño</mark>.</p>
+<h3>Una moneda es una cadena de firmas</h3>
+<p>Según el whitepaper (§2), cada dueño transfiere la moneda firmando el hash de la transacción anterior junto con la clave pública del siguiente. En la práctica no hay “saldos”: hay <strong>salidas sin gastar</strong>, como billetes que se gastan enteros y de los que recibes el cambio.</p>
+<div class="box warn"><p><strong>Lo que aún falta:</strong> el receptor puede verificar las firmas, pero no puede saber si el dueño anterior ya gastó esa misma moneda con otra persona. Hace falta un <strong>orden global</strong> de transacciones. Ese es el resto del curso.</p></div>
+</section>
+
+<section id="hash">
+<p class="kick">Parte 3 · 5 min</p>
+<h2>Hashing: una huella digital irreversible</h2>
+<p>Una función hash (Bitcoin usa <strong>SHA-256</strong>) convierte cualquier entrada en una salida de 256 bits. Las propiedades que necesitamos:</p>
+<ul><li><strong>Determinista:</strong> misma entrada, misma salida.</li><li><strong>Irreversible:</strong> dado el hash, no hay forma de recuperar la entrada salvo probar a ciegas.</li><li><strong>Efecto avalancha:</strong> un cambio mínimo cambia aproximadamente la mitad de los bits.</li><li><strong>Resistente a colisiones:</strong> es inviable encontrar dos entradas con el mismo hash.</li></ul>
+<div class="card">
+<p style="margin-top:0"><strong>Pruébalo:</strong> es SHA-256 real, calculado en tu navegador.</p>
+<label>Texto A <input type="text" id="ha" value="Bitcoin"></label>
+<p class="hash" id="oa"></p>
+<label>Texto B <input type="text" id="hb" value="bitcoin"></label>
+<p class="hash" id="ob"></p>
+<p><strong id="bt"></strong></p>
+</div>
+<div class="box"><p>Hay unas 2<sup>256</sup> ≈ 10<sup>77</sup> salidas posibles, un número comparable al de átomos del universo observable. Por eso un hash funciona como identificador único de unos datos.</p></div>
+</section>
+
+<section id="cadena">
+<p class="kick">Parte 4 · 6 min</p>
+<h2>La cadena de bloques es una lista enlazada con integridad</h2>
+<p>Las transacciones se agrupan en <strong>bloques</strong>. Cada bloque guarda una cabecera con: el <strong>hash del bloque anterior</strong>, la raíz de un árbol de Merkle con sus transacciones, una marca de tiempo, el objetivo de dificultad y un número llamado <em>nonce</em>.</p>
+<p>Si conoces las listas enlazadas, esto es lo mismo con una diferencia clave: el “puntero” al anterior no es una dirección de memoria sino su <strong>hash</strong>. Cambiar un solo dato de un bloque antiguo cambia su hash, lo que invalida el enlace del siguiente, y así hasta el final. <mark>El pasado queda sellado por todo lo que se construye encima</mark>.</p>
+<h3>Árbol de Merkle: probar sin descargarlo todo</h3>
+<p>Dentro del bloque, las transacciones se organizan en un árbol binario de hashes (whitepaper §7). La raíz resume todas. Para demostrar que una transacción está en el bloque basta con los hashes “hermanos” del camino hasta la raíz: <strong>O(log n)</strong> en lugar de O(n).</p>
+<pre>        Raíz
+       /    \
+  H(A+B)    H(C+D)
+   /  \      /  \
+  A    B    C    D     ← transacciones</pre>
+<p>Gracias a esto existen los <strong>nodos ligeros</strong> (verificación simplificada, §8), que solo guardan cabeceras y piden pruebas de Merkle.</p>
+</section>
+
+<section id="pow">
+<p class="kick">Parte 5 · 8 min · interactiva</p>
+<h2>Prueba de trabajo: hacer que escribir cueste</h2>
+<p>Si añadir un bloque fuera gratis, cualquiera reescribiría la historia. Bitcoin exige que el hash de la cabecera sea <strong>menor que un objetivo</strong> (en nuestra demo, que empiece por varios ceros). Como el hash es irreversible, la única forma de lograrlo es probar nonces uno tras otro hasta acertar.</p>
+<ul><li><strong>Minar:</strong> con k ceros hexadecimales se necesitan de media 16<sup>k</sup> intentos. Crece exponencialmente con la dificultad.</li><li><strong>Verificar:</strong> un único hash, coste constante.</li></ul>
+<p>Esa asimetría entre <strong>coste de encontrar</strong> y <strong>coste de comprobar</strong> es el corazón del sistema. Además, la red ajusta la dificultad cada 2016 bloques para mantener un bloque cada ~10 minutos, tenga la potencia que tenga.</p>
+<div class="card">
+<p style="margin-top:0"><strong>Tu mini blockchain.</strong> Cada bloque se enlaza con el hash del anterior. Edita los datos de cualquier bloque y observa qué se rompe; luego vuelve a minarlo.</p>
+<label>Dificultad (ceros al inicio): <select id="dif"><option>2</option><option selected>3</option><option>4</option></select></label>
+<div class="grid" id="chain" style="margin-top:14px"></div>
+<p id="ms" role="status" style="color:var(--mut);margin-bottom:0">Preparando cadena…</p>
+</div>
+<div class="box say"><p><strong>Para decir:</strong> “Para falsificar el bloque 1 hay que rehacer su trabajo y el de todos los siguientes, mientras el resto de la red sigue añadiendo bloques nuevos.”</p></div>
+</section>
+
+<section id="red">
+<p class="kick">Parte 6 · 6 min</p>
+<h2>Red P2P y consenso: gana la cadena con más trabajo</h2>
+<p>No hay servidor central: miles de <strong>nodos</strong> se conectan entre sí en una red entre iguales y se pasan transacciones y bloques por difusión (<em>gossip</em>). Los pasos del whitepaper (§5) son:</p>
+<ol><li>Las transacciones nuevas se difunden a todos los nodos.</li><li>Cada minero las agrupa en un bloque candidato.</li><li>Cada minero busca la prueba de trabajo de su bloque.</li><li>Quien la encuentra difunde el bloque.</li><li>Los nodos lo aceptan solo si todas sus transacciones son válidas y no están ya gastadas.</li><li>Los mineros expresan su aceptación construyendo el siguiente bloque sobre ese hash.</li></ol>
+<h3>La regla del consenso</h3>
+<p>Si dos mineros encuentran un bloque casi a la vez, la red se bifurca un momento. La regla es simple: <strong>cada nodo sigue la cadena con más trabajo acumulado</strong>. Un voto es “una CPU, un voto” (§4), no una identidad, así que crear identidades falsas no sirve de nada. Es un consenso <em>probabilístico</em>: cuantos más bloques hay encima de una transacción, más improbable es que se revierta.</p>
+<h3>¿Y un atacante?</h3>
+<p>El whitepaper (§11) modela al atacante con un paseo aleatorio. Si tiene una fracción q de la potencia total, la probabilidad de alcanzar a la cadena honesta tras z confirmaciones es:</p>
+<div class="wrap"><table><tr><th>Potencia del atacante</th><th>Confirmaciones</th><th>Probabilidad de éxito</th></tr><tr><td>10 %</td><td>5</td><td>0,09 %</td></tr><tr><td>10 %</td><td>10</td><td>0,00012 %</td></tr><tr><td>30 %</td><td>10</td><td>4,2 %</td></tr><tr><td>30 %</td><td>25</td><td>0,06 %</td></tr></table></div>
+<div class="box warn"><p>Si el atacante supera el <strong>50 %</strong> de la potencia, la probabilidad deja de decrecer y puede reescribir la historia reciente. La seguridad es económica: depende de cuánto cueste reunir esa potencia.</p></div>
+</section>
+
+<section id="halving">
+<p class="kick">Parte 7 · 6 min · interactiva</p>
+<h2>Incentivos, emisión y halving</h2>
+<p>¿Por qué iba nadie a gastar electricidad minando? Por un <strong>incentivo</strong> (§6): la primera transacción de cada bloque crea monedas nuevas para el minero, que además cobra las <strong>comisiones</strong> de las transacciones incluidas. Es teoría de juegos: a un minero con mucha potencia le sale más rentable jugar limpio que atacar, porque atacar destruiría el valor de lo que gana.</p>
+<p>La emisión no es arbitraria: cada <strong>210.000 bloques</strong> (unos 4 años) la recompensa se divide por dos. Es el <strong>halving</strong>. La suma es una serie geométrica que converge a <strong>21 millones</strong> de monedas.</p>
+<div class="card">
+<label for="r"><strong>Elige un periodo de halving:</strong></label>
+<input type="range" id="r" min="0" max="9" value="4">
+<p id="era" style="margin:8px 0">…</p>
+<div class="grid"><div><span class="big" id="hs"></span><br>BTC por bloque</div><div><span class="big" id="hm"></span><br>millones de BTC emitidos al final</div></div>
+<div class="bar" style="margin-top:12px" aria-hidden="true"><i id="hb2"></i></div>
+<p id="hp" style="margin-bottom:0;color:var(--mut)"></p>
+</div>
+<div class="box"><p>El periodo actual (desde abril de 2024) paga 3,125 BTC por bloque. Casi el 94 % de las monedas ya está emitido, y con el tiempo las comisiones tendrán que sustituir al subsidio. Los años de periodos futuros son estimaciones.</p></div>
+</section>
+
+<section id="limites">
+<p class="kick">Parte 8 · 5 min</p>
+<h2>Complejidad, límites y privacidad</h2>
+<div class="wrap"><table><tr><th>Operación</th><th>Coste</th><th>Por qué</th></tr>
+<tr><td>Verificar una prueba de trabajo</td><td>O(1)</td><td>Un único hash.</td></tr>
+<tr><td>Minar un bloque</td><td>O(2<sup>k</sup>) esperado</td><td>Búsqueda a ciegas; k son los bits de dificultad.</td></tr>
+<tr><td>Probar que una transacción está en un bloque</td><td>O(log n)</td><td>Camino en el árbol de Merkle.</td></tr>
+<tr><td>Almacenar la cadena completa</td><td>O(n), crece sin parar</td><td>Se puede podar el interior de bloques antiguos (§7).</td></tr></table></div>
+<h3>Los límites</h3>
+<ul><li><strong>Rendimiento:</strong> bloques de ~10 min y tamaño acotado dan en torno a 7 transacciones por segundo, frente a miles de una red de pagos tradicional. Las capas superiores intentan resolverlo.</li><li><strong>Energía:</strong> la seguridad se paga con computación. Es una decisión de diseño, y también el centro del debate.</li><li><strong>Privacidad:</strong> es <em>seudonimato</em>, no anonimato. Todo el libro es público (§10); usar una clave nueva por transacción ayuda, pero no elimina el rastro.</li></ul>
+<div class="box say"><p><strong>Para debatir:</strong> el diseño elige seguridad y descentralización frente a velocidad. ¿Es el trilema inevitable, o es una elección concreta de Bitcoin?</p></div>
+</section>
+
+<section id="resumen" style="border:0">
+<p class="kick">Resumen</p>
+<h2>Un concepto de la carrera para cada pieza</h2>
+<div class="wrap"><table><tr><th>Concepto</th><th>Qué hace en Bitcoin</th></tr>
+<tr><td>Criptografía asimétrica</td><td>Propiedad y autorización con firmas.</td></tr>
+<tr><td>Funciones hash</td><td>Integridad, identificadores y prueba de trabajo.</td></tr>
+<tr><td>Lista enlazada</td><td>Los bloques, con el hash como puntero.</td></tr>
+<tr><td>Árbol binario (Merkle)</td><td>Resumir y probar transacciones en O(log n).</td></tr>
+<tr><td>Redes P2P</td><td>Difusión sin servidor central.</td></tr>
+<tr><td>Sistemas distribuidos</td><td>Consenso probabilístico: la cadena con más trabajo.</td></tr>
+<tr><td>Teoría de juegos</td><td>Recompensas y comisiones que hacen rentable ser honesto.</td></tr>
+<tr><td>Complejidad</td><td>Asimetría entre encontrar la prueba y verificarla.</td></tr></table></div>
+<footer>Fuente principal: S. Nakamoto, <a href="https://bitcoin.org/bitcoin.pdf" target="_blank" rel="noopener">Bitcoin: A Peer-to-Peer Electronic Cash System</a> (2008). Los hashes de esta página se calculan en tu navegador y no se envían a ningún servidor.</footer>
+</section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+const hx=async s=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+const bits=(a,b)=>{let n=0;for(let i=0;i<64;i+=2){let x=parseInt(a.substr(i,2),16)^parseInt(b.substr(i,2),16);while(x){n+=x&1;x>>=1}}return n};
+const fail=()=>{const t='Tu navegador no permite calcular SHA-256 aquí. Abre la página desde un servidor local o por https.';$('#bt').textContent=t;$('#ms').textContent=t};
+
+async function hw(){const a=await hx($('#ha').value),b=await hx($('#hb').value),n=bits(a,b);$('#oa').textContent=a;$('#ob').textContent=b;$('#bt').textContent=n+' de 256 bits distintos ('+Math.round(n/2.56)+' %)'}
+$('#ha').addEventListener('input',hw);$('#hb').addEventListener('input',hw);
+
+const blocks=['Alice paga 1 ₿ a Bob','Bob paga 0,5 ₿ a Carla','Carla paga 0,2 ₿ a Dani'].map(d=>({d,n:0}));
+const Z=()=>'0'.repeat(+$('#dif').value);
+const chain=$('#chain');
+chain.innerHTML=blocks.map((b,i)=>`<div class="blk" id="b${i}"><h4>Bloque ${i+1}</h4><label>Datos<textarea rows="2" data-i="${i}">${b.d}</textarea></label><small>Nonce</small><b class="n">0</b><small>Hash anterior</small><span class="hash p"></span><small>Hash propio</small><span class="hash h"></span><small class="s"></small><button class="btn" data-m="${i}">Minar este bloque</button></div>`).join('');
+function draw(){blocks.forEach((b,i)=>{const e=$('#b'+i);e.className='blk '+(b.ok?'ok':'bad');e.querySelector('.n').textContent=b.n;e.querySelector('.p').textContent=b.prev;e.querySelector('.h').textContent=b.h;e.querySelector('.s').textContent=b.ok?'Válido':'Inválido: el hash no cumple la dificultad'})}
+async function calc(){let p='0'.repeat(64);for(const[i,b]of blocks.entries()){b.prev=p;b.h=await hx(i+p+b.d+b.n);b.ok=b.h.startsWith(Z());p=b.h}draw()}
+async function mine(i){const b=blocks[i];b.n=0;let t=0;for(;;){const x=await hx(i+b.prev+b.d+b.n);t++;if(x.startsWith(Z()))break;b.n++;if(t%400===0){$('#ms').textContent='Minando bloque '+(i+1)+'… '+t+' intentos';await new Promise(r=>setTimeout(r))}}$('#ms').textContent='Bloque '+(i+1)+' minado en '+t+' intentos.';await calc()}
+async function init(){$('#dif').disabled=true;blocks.forEach(b=>b.n=0);for(let i=0;i<3;i++){await calc();await mine(i)}$('#dif').disabled=false;$('#ms').textContent='Cadena lista. Edita los datos de un bloque o cambia la dificultad.'}
+chain.addEventListener('input',e=>{if(e.target.dataset.i!==undefined){blocks[e.target.dataset.i].d=e.target.value;calc()}});
+chain.addEventListener('click',async e=>{if(e.target.dataset.m!==undefined){const bs=chain.querySelectorAll('button');bs.forEach(x=>x.disabled=true);await mine(+e.target.dataset.m);bs.forEach(x=>x.disabled=false)}});
+$('#dif').addEventListener('change',init);
+
+const Y=[2009,2012,2016,2020,2024,2028,2032,2036,2040,2044,2048];
+const f=(x,d)=>x.toLocaleString('es-ES',{maximumFractionDigits:d});
+function hv(){const n=+$('#r').value,pct=(1-2**-(n+1))*100;
+$('#era').textContent='Periodo '+(n+1)+': '+Y[n]+' a '+Y[n+1]+(Y[n]>=2028?' (estimado)':'');
+$('#hs').textContent=f(50/2**n,8);$('#hm').textContent=f(10.5*(2-2**-n),3);
+$('#hb2').style.width=pct+'%';$('#hp').textContent=f(pct,2)+' % del total de 21 millones'}
+$('#r').addEventListener('input',hv);hv();
+
+if(!(window.crypto&&crypto.subtle)){fail()}else{hw();init()}
+</script>
+</body>
+</html>
